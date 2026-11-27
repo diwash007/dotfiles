@@ -284,3 +284,6 @@ export PATH=$HOME/.opencode/bin:$PATH
 
 # Added by Antigravity CLI installer
 export PATH="/Users/diwash/.local/bin:$PATH"
+
+# lazygit: pick TokyoNight Day/Night theme from macOS appearance
+lazygit() { "$XDG_CONFIG_HOME/lazygit/lazygit.sh" "$@"; }

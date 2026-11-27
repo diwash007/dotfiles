@@ -1,0 +1,14 @@
+# TokyoNight Day: merged over config.yml when macOS is in light mode
+gui:
+  theme:
+    activeBorderColor: ['#b15c00', 'bold']
+    inactiveBorderColor: ['#2496ac']
+    searchingActiveBorderColor: ['#b15c00', 'bold']
+    optionsTextColor: ['#2e7de9']
+    selectedLineBgColor: ['#b7c1e3']
+    cherryPickedCommitBgColor: ['#b7c1e3']
+    cherryPickedCommitFgColor: ['#2e7de9']
+    markedBaseCommitBgColor: ['#b7c1e3']
+    markedBaseCommitFgColor: ['#8c6c3e']
+    unstagedChangesColor: ['#c64343']
+    defaultFgColor: ['#3760bf']

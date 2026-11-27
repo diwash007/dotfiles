@@ -378,6 +378,21 @@ do
   }
   vim.g.lazygit_config_dir = vim.fn.expand '~/.config/lazygit/'
   vim.g.lazygit_floating_window_scaling_factor = 0.95
+  -- config.yml holds the dark palette; layer theme-light.yml on top when
+  -- 'background' is light (synced from the macOS appearance below).
+  vim.g.lazygit_use_custom_config_file_path = 1
+  local function update_lazygit_config()
+    local dir = vim.g.lazygit_config_dir
+    local files = { dir .. 'config.yml' }
+    if vim.o.background == 'light' then table.insert(files, dir .. 'theme-light.yml') end
+    vim.g.lazygit_config_file_path = files
+  end
+  update_lazygit_config()
+  vim.api.nvim_create_autocmd('OptionSet', { pattern = 'background', callback = update_lazygit_config })
+  local function open_lazygit()
+    update_lazygit_config()
+    vim.cmd 'LazyGit'
+  end
 
   -- Update color highlight
   vim.lsp.document_color.enable(true, nil, { style = 'virtual' })
@@ -404,7 +419,7 @@ do
   }
   vim.pack.add { gh 'sindrets/diffview.nvim' }
   -- Keymap to trigger the Lazygit floating window
-  vim.keymap.set('n', '<leader>j', '<cmd>LazyGit<CR>', { desc = 'Open LazyGit window' })
+  vim.keymap.set('n', '<leader>j', open_lazygit, { desc = 'Open LazyGit window' })
 
   -- Useful plugin to show you pending keybinds.
   vim.pack.add { gh 'folke/which-key.nvim' }
@@ -430,15 +445,37 @@ do
   vim.pack.add { gh 'folke/tokyonight.nvim' }
   ---@diagnostic disable-next-line: missing-fields
   require('tokyonight').setup {
+    style = 'night', -- used when background=dark
+    light_style = 'day', -- used when background=light
     styles = {
       comments = { italic = false }, -- Disable italics in comments
     },
   }
 
   -- Load the colorscheme here.
-  -- Like many other themes, this one has different styles, and you could load
-  -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-  vim.cmd.colorscheme 'tokyonight-night'
+  -- Plain 'tokyonight' follows 'background'. Terminal detection is unreliable
+  -- through tmux, so on macOS read the system appearance directly.
+  vim.cmd.colorscheme 'tokyonight'
+
+  if vim.fn.has 'mac' == 1 then
+    local function sync_background()
+      vim.system({ 'defaults', 'read', '-g', 'AppleInterfaceStyle' }, { text = true }, function(res)
+        local bg = (res.stdout or ''):match 'Dark' and 'dark' or 'light'
+        vim.schedule(function()
+          if vim.o.background ~= bg then vim.o.background = bg end
+        end)
+      end)
+    end
+    -- Poll only while focused; FocusGained catches changes made while away.
+    local timer = vim.uv.new_timer()
+    local function start_polling()
+      sync_background()
+      timer:start(3000, 3000, sync_background)
+    end
+    start_polling()
+    vim.api.nvim_create_autocmd({ 'FocusGained', 'VimResume' }, { callback = start_polling })
+    vim.api.nvim_create_autocmd({ 'FocusLost', 'VimSuspend' }, { callback = function() timer:stop() end })
+  end
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }

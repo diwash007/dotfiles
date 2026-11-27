@@ -1,7 +1,7 @@
 # vi:nospell:ft=conf:
 
 # Appearance
-theme = TokyoNight Night
+theme = light:TokyoNight Day,dark:TokyoNight Night
 
 font-size = 14
 font-style = Medium
