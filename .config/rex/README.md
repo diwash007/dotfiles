@@ -60,7 +60,8 @@ The prefix is ctrl+space, as it was in tmux.
 | ctrl+space, r | Reload the config |
 | ctrl+space, x | Close the pane |
 | ctrl+space, z | Zoom the pane, or unzoom it |
-| shift+cmd+r | Rename the session |
+| shift+cmd+r, or ctrl+space, $ | Rename the session |
+| alt+cmd+r, or ctrl+space, `,` | Rename the tab (a tmux window) |
 | cmd+l, or ctrl+space, g | Lazygit in a floating pane, in the current pane's folder |
 | alt+h / alt+j / alt+k / alt+l | Move between nvim windows and Rex panes |
 | cmd+backspace | Delete to the start of the line (sends ctrl+u) |

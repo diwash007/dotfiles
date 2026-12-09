@@ -10,7 +10,10 @@ rex.bind("ctrl+space>-", "pane.split", { direction = "down" })             -- ~/
 rex.bind("ctrl+space>r", "client.config.reload")                           -- ~/.tmux.conf:47
 rex.bind("ctrl+space>x", "pane.close")                                     -- ~/.tmux.conf:50
 rex.bind("ctrl+space>z", "pane.zoom")                                      -- tmux default: resize-pane -Z
-rex.bind("shift+cmd+r", "session.rename")                                  -- like tmux's prefix $
+rex.bind("shift+cmd+r", "session.rename")
+rex.bind("ctrl+space>shift+4", "session.rename")                           -- tmux default: prefix $
+rex.bind("alt+cmd+r", "client.tab.rename")
+rex.bind("ctrl+space>,", "client.tab.rename")                              -- tmux default: prefix , (window)
 
 -- Lazygit in a floating pane, like tmux's display-popup (~/.tmux.conf:113):
 -- the whole window, in the current pane's directory, closed when lazygit exits.
