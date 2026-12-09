@@ -1,0 +1,8 @@
+# This folder is ~/.config/rex (stowed), so anything Rex writes there lands here.
+# The repo is public: publish only these files.
+*
+!.gitignore
+!README.md
+!init.lua
+!rex-settings
+!settings.plist

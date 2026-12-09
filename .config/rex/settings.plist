@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Workspace.activityGrouping</key>
+	<string>priority</string>
+	<key>Workspace.balancesSplitsOnCreation</key>
+	<true/>
+	<key>Workspace.cursorShadersEnabled</key>
+	<false/>
+	<key>Workspace.customThemes</key>
+	<data>
+	W10=
+	</data>
+	<key>Workspace.darkThemeID</key>
+	<string>merino-dark</string>
+	<key>Workspace.darkUsesExtendedThemePalette</key>
+	<true/>
+	<key>Workspace.focusFollowsMouse</key>
+	<false/>
+	<key>Workspace.inactivePaneContentOpacity</key>
+	<real>1.0</real>
+	<key>Workspace.inactivePaneSurfaceOpacity</key>
+	<real>0.4958639705882353</real>
+	<key>Workspace.interfaceStyle</key>
+	<string>useTheme</string>
+	<key>Workspace.lightThemeID</key>
+	<string>merino-light</string>
+	<key>Workspace.paneDensity</key>
+	<string>compact</string>
+	<key>Workspace.paneHeaderVisibility</key>
+	<string>onHover</string>
+	<key>Workspace.showsActivePaneBorder</key>
+	<true/>
+	<key>Workspace.showsPaneHeaders</key>
+	<false/>
+	<key>Workspace.sidebarPosition</key>
+	<string>right</string>
+	<key>Workspace.tabBarEdge</key>
+	<string>top</string>
+	<key>Workspace.tabIconTintMode</key>
+	<string>off</string>
+	<key>Workspace.tabStyle</key>
+	<string>horizontal</string>
+	<key>Workspace.terminalCursorStyle</key>
+	<string>block</string>
+	<key>Workspace.terminalFontName</key>
+	<string>JetBrainsMono Nerd Font Mono</string>
+	<key>Workspace.terminalFontPointSize</key>
+	<real>14.0</real>
+	<key>Workspace.terminalImproveTextContrast</key>
+	<true/>
+	<key>Workspace.terminalUseThemePalette</key>
+	<false/>
+	<key>Workspace.terminalUsesDisplayP3</key>
+	<false/>
+	<key>Workspace.toolbarBehavior</key>
+	<string>onHover</string>
+	<key>rex.agents.names-sessions</key>
+	<false/>
+</dict>
+</plist>

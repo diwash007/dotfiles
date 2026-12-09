@@ -1,0 +1,50 @@
+-- Rex config, migrated from ~/.tmux.conf (-> ~/dotfiles/.tmux.conf)
+-- and ~/.config/ghostty/config (same as ~/dotfiles/.config/ghostty/config).
+
+---------------------------------------------------------------------------
+-- tmux (prefix ctrl+space)
+---------------------------------------------------------------------------
+rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" }) -- ~/.tmux.conf:13
+rex.bind("ctrl+space>\\", "pane.split", { direction = "right" })           -- ~/.tmux.conf:19
+rex.bind("ctrl+space>-", "pane.split", { direction = "down" })             -- ~/.tmux.conf:20
+rex.bind("ctrl+space>r", "client.config.reload")                           -- ~/.tmux.conf:47
+rex.bind("ctrl+space>x", "pane.close")                                     -- ~/.tmux.conf:50
+
+-- Vim-aware pane navigation (~/.tmux.conf:26-31, pairs with nvim-tmux-navigation).
+-- alt+h/j/k/l goes to Vim when the pane runs it, and moves pane focus otherwise.
+-- The test is tmux's is_vim, run against the pane's tty.
+local IS_VIM = [=[tty=$(/bin/ps -o tty= -p "$1" | /usr/bin/tr -d ' ') && [ -n "$tty" ] && /bin/ps -o state= -o comm= -t "$tty" | /usr/bin/grep -iqE '^[^TXZ ]+ +([^ ]*/)?g?(view|n?vim?x?)(diff)?$']=]
+
+local function pane_runs_vim(block_id)
+  local info = rex.block.call("com.superlogical.terminal", "process", { block_id = block_id })
+  local pid = info and info.foreground and info.foreground.pid
+  if not pid then return false end
+  local result = rex.exec{ "/bin/sh", "-c", IS_VIM, "sh", tostring(pid) }
+  return result ~= nil and result.ok
+end
+
+local VIM_KEYS = { left = "alt+h", down = "alt+j", up = "alt+k", right = "alt+l" }
+
+rex.action{
+  name = "vim_navigate",
+  title = "Navigate Pane or Vim Split",
+  args = { direction = "string" },
+  run = function(ctx, args)
+    if pane_runs_vim(ctx.block_id) then
+      rex.client.queue("pane.send_key", { key = VIM_KEYS[args.direction] })
+    else
+      rex.client.queue("pane.focus", { direction = args.direction, wrap = true })
+    end
+  end,
+}
+
+rex.bind("alt+h", "vim_navigate", { direction = "left" })  -- ~/.tmux.conf:28
+rex.bind("alt+j", "vim_navigate", { direction = "down" })  -- ~/.tmux.conf:29
+rex.bind("alt+k", "vim_navigate", { direction = "up" })    -- ~/.tmux.conf:30
+rex.bind("alt+l", "vim_navigate", { direction = "right" }) -- ~/.tmux.conf:31
+
+---------------------------------------------------------------------------
+-- Ghostty
+---------------------------------------------------------------------------
+rex.bind("cmd+backspace", "pane.send_key", { key = "ctrl+u" }) -- ~/.config/ghostty/config:21 (text:\x15)
+rex.bind("alt+backspace", "pane.send_key", { key = "ctrl+w" }) -- ~/.config/ghostty/config:22 (text:\x17)

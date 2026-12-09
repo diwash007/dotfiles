@@ -1,0 +1,113 @@
+#!/usr/bin/env -S python3 -I
+"""Track Rex's Settings-window choices in dotfiles. See README.md.
+
+  rex-settings save    copy the tracked Settings values into settings.plist
+  rex-settings apply   write settings.plist back into Rex's preferences
+                       (best with Rex quit; otherwise restart Rex afterwards)
+"""
+import getpass
+import os
+import plistlib
+import subprocess
+import sys
+
+DOMAIN = "com.superlogical.rex"
+STORE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "settings.plist")
+
+# Only these keys are saved. This repo is public, so a key Rex adds later is
+# never saved on its own: `save` lists it, and you add it here if it is a setting.
+TRACKED = {
+    "Workspace.activityGrouping",
+    "Workspace.balancesSplitsOnCreation",
+    "Workspace.cursorShadersEnabled",
+    "Workspace.customThemes",
+    "Workspace.darkThemeID",
+    "Workspace.darkUsesExtendedThemePalette",
+    "Workspace.focusFollowsMouse",
+    "Workspace.inactivePaneContentOpacity",
+    "Workspace.inactivePaneSurfaceOpacity",
+    "Workspace.interfaceStyle",
+    "Workspace.lightThemeID",
+    "Workspace.paneDensity",
+    "Workspace.paneHeaderVisibility",
+    "Workspace.showsActivePaneBorder",
+    "Workspace.showsPaneHeaders",
+    "Workspace.sidebarPosition",
+    "Workspace.tabBarEdge",
+    "Workspace.tabIconTintMode",
+    "Workspace.tabStyle",
+    "Workspace.terminalCursorStyle",
+    "Workspace.terminalFontName",
+    "Workspace.terminalFontPointSize",
+    "Workspace.terminalImproveTextContrast",
+    "Workspace.terminalUseThemePalette",
+    "Workspace.terminalUsesDisplayP3",
+    "Workspace.toolbarBehavior",
+    "rex.agents.names-sessions",
+}
+
+# Per-machine state Rex keeps on its own (window frames, session and block IDs,
+# update checks, server routes). Never saved, and not listed as new.
+STATE = {
+    "Workspace.activityGroupingResetToPriority",
+    "Workspace.lastFocusedSession",
+    "Workspace.launchKeyboardLayoutID",
+    "Workspace.programActivitySeen",
+    "Workspace.sidebarCollapsed",
+}
+STATE_PREFIXES = ("NS", "SU", "Onboarding.", "RexSync.", "Shortcuts.",
+                  "rex.local-server.", "rex.server.", "rex.sync.")
+
+# Values must not name this machine's home folder or user.
+PERSONAL = (os.path.expanduser("~"), getpass.getuser())
+
+
+def is_personal(value):
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", "replace")
+    if isinstance(value, str):
+        return any(p in value for p in PERSONAL)
+    if isinstance(value, dict):
+        return any(is_personal(k) or is_personal(v) for k, v in value.items())
+    if isinstance(value, list):
+        return any(is_personal(v) for v in value)
+    return False
+
+
+def read_domain():
+    out = subprocess.run(["/usr/bin/defaults", "export", DOMAIN, "-"], capture_output=True)
+    return plistlib.loads(out.stdout) if out.returncode == 0 and out.stdout else {}
+
+
+def save():
+    current = read_domain()
+    picked = {k: v for k, v in current.items() if k in TRACKED}
+    personal = sorted(k for k, v in picked.items() if is_personal(v))
+    if personal:
+        sys.exit("not saved: these values contain your home folder or user name: "
+                 + ", ".join(personal))
+    with open(STORE, "wb") as f:
+        plistlib.dump(picked, f, sort_keys=True)
+    print(f"saved {len(picked)} Rex settings to {STORE}")
+    new = sorted(k for k in current
+                 if k not in TRACKED and k not in STATE and not k.startswith(STATE_PREFIXES))
+    if new:
+        print("not saved, unknown keys (add to TRACKED only if they are settings): "
+              + ", ".join(new))
+
+
+def apply():
+    with open(STORE, "rb") as f:
+        wanted = plistlib.load(f)
+    merged = read_domain()
+    merged.update(wanted)
+    subprocess.run(["/usr/bin/defaults", "import", DOMAIN, "-"],
+                   input=plistlib.dumps(merged), check=True)
+    print(f"applied {len(wanted)} Rex settings; restart Rex if it was open")
+
+
+if __name__ == "__main__":
+    commands = {"save": save, "apply": apply}
+    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+        sys.exit(__doc__.strip())
+    commands[sys.argv[1]]()
