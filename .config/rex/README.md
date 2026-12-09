@@ -75,3 +75,4 @@ mappings in `.config/nvim/init.lua`; inside tmux they still hand off to tmux).
 cmd+l (or ctrl+space, g) runs `~/.config/lazygit/lazygit.sh` in a floating layer that covers
 the whole window, like the old tmux popup. It reads `~/.zshrc` first, because
 that is where Homebrew is put on PATH. The layer closes when lazygit exits.
+Each tab gets one: pressing the key again brings the open one back to the front.

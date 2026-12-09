@@ -14,19 +14,50 @@ rex.bind("shift+cmd+r", "session.rename")                                  -- li
 
 -- Lazygit in a floating pane, like tmux's display-popup (~/.tmux.conf:113):
 -- the whole window, in the current pane's directory, closed when lazygit exits.
+-- One per tab: if this tab already has it open, it is brought back to the front.
+local LAZYGIT = "Lazygit"
+
+local function window_of(view, block_id)
+  for _, window in ipairs(view and view.windows or {}) do
+    for _, layer in ipairs(window.layers or {}) do
+      for _, block in ipairs(layer.blocks or {}) do
+        if block.block_id == block_id then return window end
+      end
+    end
+  end
+end
+
+local function open_lazygit(window)
+  for _, layer in ipairs(window and window.layers or {}) do
+    if layer.kind == "floating" then
+      for _, block in ipairs(layer.blocks or {}) do
+        if block.label == LAZYGIT then return layer.layer_id, block.block_id end
+      end
+    end
+  end
+end
+
 rex.action{
   name = "lazygit",
   title = "Lazygit",
   run = function(ctx)
+    local window = window_of(rex.call("session.view", { session_id = ctx.session_id }), ctx.block_id)
+    local layer_id, block_id = open_lazygit(window)
+    if layer_id then
+      rex.call("session.raise_layer", { session_id = ctx.session_id, layer_id = layer_id })
+      assert(rex.call("session.focus_block", { session_id = ctx.session_id, block_id = block_id }))
+      return
+    end
     local info = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
     local fg = info and (info.foreground or info.child)
     assert(rex.call("session.new_layer", {
       session_id = ctx.session_id,
+      window_id = window and window.window_id or nil,
       bounds = { 0, 0, 1, 1 },
       focus = true,
       layout = { block = {
         flavor = "com.superlogical.terminal.shell",
-        label = "Lazygit",
+        label = LAZYGIT,
         options = {
           command = { "/bin/sh", "-c", 'exec "$HOME/.config/lazygit/lazygit.sh"' },
           interactive = true, -- read ~/.zshrc first: it puts Homebrew on PATH
