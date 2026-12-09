@@ -68,8 +68,9 @@ The prefix is ctrl+space, as it was in tmux.
 
 alt+h/j/k/l checks whether the pane runs vim or nvim, the same test tmux used.
 If it does, the key goes to nvim (nvim-tmux-navigation moves between nvim
-windows); otherwise Rex moves focus to the next pane. From nvim's outermost
-window the key stays in nvim, because nvim-tmux-navigation only hands off to tmux.
+windows); otherwise Rex moves focus to the next pane. At nvim's edge, nvim runs
+`rex focus <direction>` to move on to the next Rex pane (see the alt+h/j/k/l
+mappings in `.config/nvim/init.lua`; inside tmux they still hand off to tmux).
 
 cmd+l (or ctrl+space, g) runs `~/.config/lazygit/lazygit.sh` in a floating layer that covers
 the whole window, like the old tmux popup. It reads `~/.zshrc` first, because

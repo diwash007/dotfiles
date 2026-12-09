@@ -261,10 +261,27 @@ do
     disable_when_zoomed = true,
   }
 
-  vim.keymap.set('n', '<M-h>', '<cmd>NvimTmuxNavigateLeft<cr>')
-  vim.keymap.set('n', '<M-j>', '<cmd>NvimTmuxNavigateDown<cr>')
-  vim.keymap.set('n', '<M-k>', '<cmd>NvimTmuxNavigateUp<cr>')
-  vim.keymap.set('n', '<M-l>', '<cmd>NvimTmuxNavigateRight<cr>')
+  -- alt+h/j/k/l moves between nvim windows. At nvim's edge it moves on to the
+  -- neighbouring pane: tmux's inside tmux, Rex's inside Rex (Rex sends these
+  -- keys to nvim when nvim runs in the pane; see ~/.config/rex/init.lua).
+  local nav = {
+    h = { tmux = 'NvimTmuxNavigateLeft', rex = 'left' },
+    j = { tmux = 'NvimTmuxNavigateDown', rex = 'down' },
+    k = { tmux = 'NvimTmuxNavigateUp', rex = 'up' },
+    l = { tmux = 'NvimTmuxNavigateRight', rex = 'right' },
+  }
+  for key, dir in pairs(nav) do
+    vim.keymap.set('n', '<M-' .. key .. '>', function()
+      if vim.env.TMUX then
+        return vim.cmd(dir.tmux)
+      end
+      local win = vim.api.nvim_get_current_win()
+      vim.cmd.wincmd(key)
+      if vim.env.REX_BLOCK and vim.api.nvim_get_current_win() == win then
+        pcall(vim.system, { 'rex', 'focus', dir.rex, '--wrap' })
+      end
+    end, { desc = 'Move to the ' .. dir.rex .. ' window or pane' })
+  end
 
   -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
   -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
