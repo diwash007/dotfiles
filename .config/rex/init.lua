@@ -1,23 +1,18 @@
--- Rex config, migrated from ~/.tmux.conf (-> ~/dotfiles/.tmux.conf)
--- and ~/.config/ghostty/config (same as ~/dotfiles/.config/ghostty/config).
+-- Prefix ctrl+space, as in tmux. Pressed twice, it reaches the program.
+rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" })
+rex.bind("ctrl+space>\\", "pane.split", { direction = "right" })
+rex.bind("ctrl+space>-", "pane.split", { direction = "down" })
+rex.bind("ctrl+space>r", "client.config.reload")
+rex.bind("ctrl+space>x", "pane.close")
+rex.bind("ctrl+space>z", "pane.zoom")
 
----------------------------------------------------------------------------
--- tmux (prefix ctrl+space)
----------------------------------------------------------------------------
-rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" }) -- ~/.tmux.conf:13
-rex.bind("ctrl+space>\\", "pane.split", { direction = "right" })           -- ~/.tmux.conf:19
-rex.bind("ctrl+space>-", "pane.split", { direction = "down" })             -- ~/.tmux.conf:20
-rex.bind("ctrl+space>r", "client.config.reload")                           -- ~/.tmux.conf:47
-rex.bind("ctrl+space>x", "pane.close")                                     -- ~/.tmux.conf:50
-rex.bind("ctrl+space>z", "pane.zoom")                                      -- tmux default: resize-pane -Z
 rex.bind("shift+cmd+r", "session.rename")
-rex.bind("ctrl+space>shift+4", "session.rename")                           -- tmux default: prefix $
+rex.bind("ctrl+space>shift+4", "session.rename") -- prefix $
 rex.bind("alt+cmd+r", "client.tab.rename")
-rex.bind("ctrl+space>,", "client.tab.rename")                              -- tmux default: prefix , (window)
+rex.bind("ctrl+space>,", "client.tab.rename")
 
--- Lazygit in a floating pane, like tmux's display-popup (~/.tmux.conf:113):
--- the whole window, in the current pane's directory, closed when lazygit exits.
--- One per tab: if this tab already has it open, it is brought back to the front.
+-- Lazygit over the whole tab, in the current pane's directory. One per tab:
+-- pressing the key again brings the open one back to the front.
 local LAZYGIT = "Lazygit"
 
 local function window_of(view, block_id)
@@ -63,7 +58,7 @@ rex.action{
         label = LAZYGIT,
         options = {
           command = { "/bin/sh", "-c", 'exec "$HOME/.config/lazygit/lazygit.sh"' },
-          interactive = true, -- read ~/.zshrc first: it puts Homebrew on PATH
+          interactive = true, -- ~/.zshrc puts Homebrew on PATH
           cwd = fg and fg.cwd or nil,
         },
       } },
@@ -73,9 +68,8 @@ rex.action{
 rex.bind("cmd+l", "lazygit")
 rex.bind("ctrl+space>g", "lazygit")
 
--- Vim-aware pane navigation (~/.tmux.conf:26-31, pairs with nvim-tmux-navigation).
--- alt+h/j/k/l goes to Vim when the pane runs it, and moves pane focus otherwise.
--- The test is tmux's is_vim, run against the pane's tty.
+-- alt+h/j/k/l goes to vim when the pane runs it (tmux's is_vim test on the
+-- pane's tty) and moves Rex focus otherwise. nvim moves on to Rex panes itself.
 local IS_VIM = [=[tty=$(/bin/ps -o tty= -p "$1" | /usr/bin/tr -d ' ') && [ -n "$tty" ] && /bin/ps -o state= -o comm= -t "$tty" | /usr/bin/grep -iqE '^[^TXZ ]+ +([^ ]*/)?g?(view|n?vim?x?)(diff)?$']=]
 
 local function pane_runs_vim(block_id)
@@ -100,14 +94,10 @@ rex.action{
     end
   end,
 }
+rex.bind("alt+h", "vim_navigate", { direction = "left" })
+rex.bind("alt+j", "vim_navigate", { direction = "down" })
+rex.bind("alt+k", "vim_navigate", { direction = "up" })
+rex.bind("alt+l", "vim_navigate", { direction = "right" })
 
-rex.bind("alt+h", "vim_navigate", { direction = "left" })  -- ~/.tmux.conf:28
-rex.bind("alt+j", "vim_navigate", { direction = "down" })  -- ~/.tmux.conf:29
-rex.bind("alt+k", "vim_navigate", { direction = "up" })    -- ~/.tmux.conf:30
-rex.bind("alt+l", "vim_navigate", { direction = "right" }) -- ~/.tmux.conf:31
-
----------------------------------------------------------------------------
--- Ghostty
----------------------------------------------------------------------------
-rex.bind("cmd+backspace", "pane.send_key", { key = "ctrl+u" }) -- ~/.config/ghostty/config:21 (text:\x15)
-rex.bind("alt+backspace", "pane.send_key", { key = "ctrl+w" }) -- ~/.config/ghostty/config:22 (text:\x17)
+rex.bind("cmd+backspace", "pane.send_key", { key = "ctrl+u" }) -- delete to line start
+rex.bind("alt+backspace", "pane.send_key", { key = "ctrl+w" }) -- delete previous word
