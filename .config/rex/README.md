@@ -59,6 +59,7 @@ The prefix is ctrl+space, as it was in tmux.
 | ctrl+space, `-` | Split down |
 | ctrl+space, r | Reload the config |
 | ctrl+space, x | Close the pane |
+| cmd+l, or ctrl+space, g | Lazygit in a floating pane, in the current pane's folder |
 | alt+h / alt+j / alt+k / alt+l | Move between nvim windows and Rex panes |
 | cmd+backspace | Delete to the start of the line (sends ctrl+u) |
 | alt+backspace | Delete the previous word (sends ctrl+w) |
@@ -67,3 +68,7 @@ alt+h/j/k/l checks whether the pane runs vim or nvim, the same test tmux used.
 If it does, the key goes to nvim (nvim-tmux-navigation moves between nvim
 windows); otherwise Rex moves focus to the next pane. From nvim's outermost
 window the key stays in nvim, because nvim-tmux-navigation only hands off to tmux.
+
+cmd+l (or ctrl+space, g) runs `~/.config/lazygit/lazygit.sh` in a floating layer that covers
+the whole window, like the old tmux popup. It reads `~/.zshrc` first, because
+that is where Homebrew is put on PATH. The layer closes when lazygit exits.

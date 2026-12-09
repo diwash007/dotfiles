@@ -10,6 +10,33 @@ rex.bind("ctrl+space>-", "pane.split", { direction = "down" })             -- ~/
 rex.bind("ctrl+space>r", "client.config.reload")                           -- ~/.tmux.conf:47
 rex.bind("ctrl+space>x", "pane.close")                                     -- ~/.tmux.conf:50
 
+-- Lazygit in a floating pane, like tmux's display-popup (~/.tmux.conf:113):
+-- the whole window, in the current pane's directory, closed when lazygit exits.
+rex.action{
+  name = "lazygit",
+  title = "Lazygit",
+  run = function(ctx)
+    local info = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
+    local fg = info and (info.foreground or info.child)
+    assert(rex.call("session.new_layer", {
+      session_id = ctx.session_id,
+      bounds = { 0, 0, 1, 1 },
+      focus = true,
+      layout = { block = {
+        flavor = "com.superlogical.terminal.shell",
+        label = "Lazygit",
+        options = {
+          command = { "/bin/sh", "-c", 'exec "$HOME/.config/lazygit/lazygit.sh"' },
+          interactive = true, -- read ~/.zshrc first: it puts Homebrew on PATH
+          cwd = fg and fg.cwd or nil,
+        },
+      } },
+    }))
+  end,
+}
+rex.bind("cmd+l", "lazygit")
+rex.bind("ctrl+space>g", "lazygit")
+
 -- Vim-aware pane navigation (~/.tmux.conf:26-31, pairs with nvim-tmux-navigation).
 -- alt+h/j/k/l goes to Vim when the pane runs it, and moves pane focus otherwise.
 -- The test is tmux's is_vim, run against the pane's tty.
