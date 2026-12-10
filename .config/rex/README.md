@@ -67,11 +67,16 @@ The prefix is ctrl+space, as it was in tmux.
 | cmd+backspace | Delete to the start of the line (sends ctrl+u) |
 | alt+backspace | Delete the previous word (sends ctrl+w) |
 
-alt+h/j/k/l checks whether the pane runs vim or nvim, the same test tmux used.
-If it does, the key goes to nvim (nvim-tmux-navigation moves between nvim
-windows); otherwise Rex moves focus to the next pane. At nvim's edge, nvim runs
-`rex focus <direction>` to move on to the next Rex pane (see the alt+h/j/k/l
-mappings in `.config/nvim/init.lua`; inside tmux they still hand off to tmux).
+alt+h/j/k/l comes from [rex-nav.nvim](https://github.com/diwash007/rex-nav.nvim).
+When the pane's foreground program is nvim, Rex sends nvim the key and nvim
+moves between its windows; otherwise Rex moves focus to the next pane.
+At nvim's edge, nvim runs `rex focus <direction>` to move on to the next Rex
+pane (see the alt+h/j/k/l mappings in `.config/nvim/init.lua`; inside tmux they
+still hand off to tmux through nvim-tmux-navigation).
+
+`init.lua` loads the plugin's Rex side from nvim's copy of the plugin by adding
+it to `package.path`. On a machine where nvim hasn't installed the plugin yet,
+`init.lua` skips the alt+h/j/k/l bindings and loads the rest.
 
 cmd+l (or ctrl+space, g) runs `~/.config/lazygit/lazygit.sh` in a floating layer that covers
 the whole window, like the old tmux popup. It reads `~/.zshrc` first, because

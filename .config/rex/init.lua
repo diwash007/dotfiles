@@ -68,36 +68,20 @@ rex.action{
 rex.bind("cmd+l", "lazygit")
 rex.bind("ctrl+space>g", "lazygit")
 
--- alt+h/j/k/l goes to vim when the pane runs it (tmux's is_vim test on the
--- pane's tty) and moves Rex focus otherwise. nvim moves on to Rex panes itself.
-local IS_VIM = [=[tty=$(/bin/ps -o tty= -p "$1" | /usr/bin/tr -d ' ') && [ -n "$tty" ] && /bin/ps -o state= -o comm= -t "$tty" | /usr/bin/grep -iqE '^[^TXZ ]+ +([^ ]*/)?g?(view|n?vim?x?)(diff)?$']=]
-
-local function pane_runs_vim(block_id)
-  local info = rex.block.call("com.superlogical.terminal", "process", { block_id = block_id })
-  local pid = info and info.foreground and info.foreground.pid
-  if not pid then return false end
-  local result = rex.exec{ "/bin/sh", "-c", IS_VIM, "sh", tostring(pid) }
-  return result ~= nil and result.ok
+-- alt+h/j/k/l goes to nvim when the pane runs it and moves Rex focus
+-- otherwise; nvim moves on to Rex panes itself. This is the Rex side of
+-- rex-nav.nvim, loaded from nvim's copy of the plugin. Until nvim has
+-- installed it, the keys stay unbound and the rest of this file still loads.
+package.path = package.path .. ";" .. os.getenv("HOME") .. "/.local/share/nvim/site/pack/core/opt/rex-nav.nvim/rex/?.lua"
+local has_rex_nav, rex_nav = pcall(require, "rex-nav")
+if has_rex_nav then
+  rex_nav.setup{
+    keys = { left = "alt+h", down = "alt+j", up = "alt+k", right = "alt+l" },
+    wrap = true,
+  }
+elseif not tostring(rex_nav):find("module rex-nav not found", 1, true) then
+  error(rex_nav, 0)
 end
-
-local VIM_KEYS = { left = "alt+h", down = "alt+j", up = "alt+k", right = "alt+l" }
-
-rex.action{
-  name = "vim_navigate",
-  title = "Navigate Pane or Vim Split",
-  args = { direction = "string" },
-  run = function(ctx, args)
-    if pane_runs_vim(ctx.block_id) then
-      rex.client.queue("pane.send_key", { key = VIM_KEYS[args.direction] })
-    else
-      rex.client.queue("pane.focus", { direction = args.direction, wrap = true })
-    end
-  end,
-}
-rex.bind("alt+h", "vim_navigate", { direction = "left" })
-rex.bind("alt+j", "vim_navigate", { direction = "down" })
-rex.bind("alt+k", "vim_navigate", { direction = "up" })
-rex.bind("alt+l", "vim_navigate", { direction = "right" })
 
 rex.bind("cmd+backspace", "pane.send_key", { key = "ctrl+u" }) -- delete to line start
 rex.bind("alt+backspace", "pane.send_key", { key = "ctrl+w" }) -- delete previous word

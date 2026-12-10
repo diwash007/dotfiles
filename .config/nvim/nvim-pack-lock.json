@@ -95,6 +95,10 @@
       "rev": "4663eb3ecd538bd5062628fb6d95bbe6bdca78f6",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
+    "rex-nav.nvim": {
+      "rev": "5bfa52d439f239e2880b792dd124ee7983cca436",
+      "src": "https://github.com/diwash007/rex-nav.nvim"
+    },
     "telescope-fzf-native.nvim": {
       "rev": "b25b749b9db64d375d782094e2b9dce53ad53a40",
       "src": "https://github.com/nvim-telescope/telescope-fzf-native.nvim"

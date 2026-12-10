@@ -262,8 +262,11 @@ do
   }
 
   -- alt+h/j/k/l moves between nvim windows. At nvim's edge it moves on to the
-  -- neighbouring pane: tmux's inside tmux, Rex's inside Rex (Rex sends these
-  -- keys to nvim when nvim runs in the pane; see ~/.config/rex/init.lua).
+  -- neighbouring pane: tmux's inside tmux, Rex's inside Rex (rex-nav.nvim; its
+  -- Rex side is loaded in ~/.config/rex/init.lua).
+  vim.pack.add { gh 'diwash007/rex-nav.nvim' }
+  require('rex-nav').setup { keys = false, wrap = true }
+
   local nav = {
     h = { tmux = 'NvimTmuxNavigateLeft', rex = 'left' },
     j = { tmux = 'NvimTmuxNavigateDown', rex = 'down' },
@@ -275,11 +278,7 @@ do
       if vim.env.TMUX then
         return vim.cmd(dir.tmux)
       end
-      local win = vim.api.nvim_get_current_win()
-      vim.cmd.wincmd(key)
-      if vim.env.REX_BLOCK and vim.api.nvim_get_current_win() == win then
-        pcall(vim.system, { 'rex', 'focus', dir.rex, '--wrap' })
-      end
+      require('rex-nav').navigate(dir.rex)
     end, { desc = 'Move to the ' .. dir.rex .. ' window or pane' })
   end
 
