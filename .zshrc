@@ -283,7 +283,10 @@ export PATH=$HOME/.opencode/bin:$PATH
 
 
 # Added by Antigravity CLI installer
-export PATH="/Users/diwash/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+
+# Unity CLI
+if [ -f "$HOME/.unity/env" ]; then . "$HOME/.unity/env"; fi
 
 # lazygit: pick TokyoNight Day/Night theme from macOS appearance
 lazygit() { "$XDG_CONFIG_HOME/lazygit/lazygit.sh" "$@"; }
